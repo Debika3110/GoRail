@@ -166,23 +166,23 @@ const [time, setTime] = useState('');
   };
 
   const schedules = [
-  { source: 'sivakasi', destination: 'madurai', date: '2025-12-18', number: 'SVI-MDU01', name: 'Sivakasi to Madurai Passenger', departure: '06:30 AM', arrival: '08:00 AM', class: 'General', fare: '₹40' },
+  { source: 'sivakasi', destination: 'madurai', date: '2026-03-18', number: 'SVI-MDU01', name: 'Sivakasi to Madurai Passenger', departure: '06:30 AM', arrival: '08:00 AM', class: 'General', fare: '₹40' },
 
-  { source: 'madurai', destination: 'chennai', date: '2025-12-15', number: 'MDU-MS02', name: 'Madurai to Chennai Local', departure: '05:30 AM', arrival: '11:30 AM', class: 'Sleeper', fare: '₹180' },
+  { source: 'madurai', destination: 'chennai', date: '2026-03-19', number: 'MDU-MS02', name: 'Madurai to Chennai Local', departure: '05:30 AM', arrival: '11:30 AM', class: 'Sleeper', fare: '₹180' },
 
-  { source: 'sivakasi', destination: 'rajapalayam', date: '2025-12-16', number: 'SVKS-RPY03', name: 'Sivakasi to Rajapalayam Local', departure: '06:30 AM', arrival: '07:15 AM', class: 'General', fare: '₹30' },
+  { source: 'sivakasi', destination: 'rajapalayam', date: '2026-03-20', number: 'SVKS-RPY03', name: 'Sivakasi to Rajapalayam Local', departure: '06:30 AM', arrival: '07:15 AM', class: 'General', fare: '₹30' },
 
-  { source: 'coimbatore', destination: 'trichy', date: '2025-12-17', number: 'CBE-TPY01', name: 'Coimbatore to Trichy Express', departure: '08:00 AM', arrival: '10:30 AM', class: 'AC', fare: '₹150' },
+  { source: 'coimbatore', destination: 'trichy', date: '2026-03-21', number: 'CBE-TPY01', name: 'Coimbatore to Trichy Express', departure: '08:00 AM', arrival: '10:30 AM', class: 'AC', fare: '₹150' },
 
-  { source: 'chennai', destination: 'tirunelveli', date: '2025-12-18', number: 'MS-TVE02', name: 'Chennai to Tirunelveli Superfast', departure: '06:00 AM', arrival: '02:00 PM', class: 'Sleeper', fare: '₹250' },
+  { source: 'chennai', destination: 'tirunelveli', date: '2026-03-22', number: 'MS-TVE02', name: 'Chennai to Tirunelveli Superfast', departure: '06:00 AM', arrival: '02:00 PM', class: 'Sleeper', fare: '₹250' },
 
-  { source: 'madurai', destination: 'vijayawada', date: '2025-12-19', number: 'MDU-VJA01', name: 'Madurai to Vijayawada Express', departure: '04:45 AM', arrival: '08:00 PM', class: 'AC', fare: '₹450' },
+  { source: 'madurai', destination: 'vijayawada', date: '2026-03-23', number: 'MDU-VJA01', name: 'Madurai to Vijayawada Express', departure: '04:45 AM', arrival: '08:00 PM', class: 'AC', fare: '₹450' },
 
-  { source: 'trichy', destination: 'salem', date: '2025-12-20', number: 'TPY-SLM02', name: 'Trichy to Salem Express', departure: '09:15 AM', arrival: '11:45 AM', class: 'General', fare: '₹80' },
+  { source: 'trichy', destination: 'salem', date: '2026-03-24', number: 'TPY-SLM02', name: 'Trichy to Salem Express', departure: '09:15 AM', arrival: '11:45 AM', class: 'General', fare: '₹80' },
 
-  { source: 'tiruvarur', destination: 'nagapattinam', date: '2025-12-21', number: 'TVR-NPM03', name: 'Tiruvarur to Nagapattinam Local', departure: '07:30 AM', arrival: '08:30 AM', class: 'General', fare: '₹20' },
+  { source: 'tiruvarur', destination: 'nagapattinam', date: '2026-03-25', number: 'TVR-NPM03', name: 'Tiruvarur to Nagapattinam Local', departure: '07:30 AM', arrival: '08:30 AM', class: 'General', fare: '₹20' },
 
-  { source: 'chennai', destination: 'pondicherry', date: '2025-12-22', number: 'MS-PDY01', name: 'Chennai to Pondicherry Express', departure: '07:00 AM', arrival: '09:30 AM', class: 'Sleeper', fare: '₹100' },
+  { source: 'chennai', destination: 'pondicherry', date: '2026-03-26', number: 'MS-PDY01', name: 'Chennai to Pondicherry Express', departure: '07:00 AM', arrival: '09:30 AM', class: 'Sleeper', fare: '₹100' },
 ];
 
 const filteredTrains = schedules.filter(
