@@ -1,17 +1,24 @@
 const mongoose = require('mongoose');
 
 const ticketSchema = new mongoose.Schema({
-  name: { type: String, required: true },               // Passenger name
-  age: { type: Number, required: true },
-  gender: { type: String, required: true },
+  passengers: [
+    {
+      name: { type: String, required: true },
+      age: { type: Number, required: true },
+      gender: { type: String, required: true },
+      berth: { type: String }
+    }
+  ],
   source: { type: String, required: true },
   destination: { type: String, required: true },
-  date: { type: Date, required: true },
-  time: { type: String, required: true },
+  date: { type: String, required: true },
+  time: { type: String, default: "10:00 AM" }, // ✅ no error now
   coachType: { type: String, required: true },
-  trainName: { type: String },                          // Optional: Add this if needed
-  totalTickets: { type: Number, default: 1 },           // Default to 1 ticket per booking
-  remainingTickets: { type: Number, default: 0 }        // Can be managed separately
+  food: { type: String },
+
+  trainName: { type: String },
+  totalTickets: { type: Number },
+  remainingTickets: { type: Number }
 });
 
 module.exports = mongoose.model('Ticket', ticketSchema);

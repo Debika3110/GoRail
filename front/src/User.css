@@ -1,78 +1,197 @@
-.login-container {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 25px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root {
+  --primary: #6366f1;
+  --secondary: #a855f7;
+  --bg-dark: #0f172a;
+  --text-main: #1e293b;
+  --text-light: #64748b;
+  --white: #ffffff;
 }
 
-.login-container h2 {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 24px;
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+  font-family: 'Poppins', sans-serif;
+  padding: 20px;
 }
 
-.login-form input {
+.auth-card {
+  display: flex;
   width: 100%;
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  max-width: 900px;
+  background: var(--white);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  animation: cardEntrance 0.7s ease-out;
+}
+
+/* --- Branding Side --- */
+.auth-side-branding {
+  flex: 1;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  padding: 40px;
+}
+
+@media (max-width: 768px) {
+  .auth-side-branding { display: none; }
+}
+
+.branding-content { text-align: center; }
+
+.float-icon {
+  animation: float 3s ease-in-out infinite;
+  margin-bottom: 20px;
+}
+
+.branding-content h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  letter-spacing: -1px;
+}
+
+.branding-content p {
+  opacity: 0.9;
+  font-weight: 300;
+  max-width: 250px;
+}
+
+/* --- Form Side --- */
+.auth-form-container {
+  flex: 1.2;
+  padding: 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-header h2 {
+  font-size: 1.8rem;
+  color: var(--text-main);
+  margin-bottom: 5px;
+}
+
+.auth-header p {
+  color: var(--text-light);
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+}
+
+.input-field {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.field-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+}
+
+.input-field input {
+  width: 100%;
+  padding: 14px 15px 14px 45px;
+  border: 2px solid #f1f5f9;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
   box-sizing: border-box;
 }
 
-.password-wrapper {
-  position: relative;
+.input-field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #f5f3ff;
 }
 
-.toggle-password {
+.password-toggle {
   position: absolute;
-  right: 12px;
+  right: 15px;
   top: 50%;
   transform: translateY(-50%);
   cursor: pointer;
-  font-size: 18px;
+  color: var(--text-light);
 }
 
-.login-form button {
+.auth-submit-btn {
   width: 100%;
-  background-color: #007BFF;
-  color: white;
-  font-weight: bold;
-  padding: 12px;
+  padding: 14px;
+  background: var(--bg-dark);
+  color: var(--white);
   border: none;
-  border-radius: 5px;
-  margin-top: 15px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s;
 }
 
-.login-form button:hover {
-  background-color: #0056d2;
+.auth-submit-btn:hover {
+  background: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
 }
 
-.toggle-link {
+.auth-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.auth-footer {
+  margin-top: 25px;
   text-align: center;
-  color: #007BFF;
-  margin-top: 15px;
-  cursor: pointer;
 }
 
-.toggle-link:hover {
+.auth-footer p {
+  font-size: 0.9rem;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.auth-footer p:hover {
   text-decoration: underline;
 }
 
-.message {
-  margin-top: 15px;
+/* --- Messages --- */
+.status-msg {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
   text-align: center;
-  font-weight: bold;
+  animation: fadeIn 0.4s ease;
 }
 
-.message.success {
-  color: green;
+.status-msg.error { background: #fee2e2; color: #b91c1c; }
+.status-msg.success { background: #dcfce7; color: #15803d; }
+
+/* --- Animations --- */
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.message.error {
-  color: red;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

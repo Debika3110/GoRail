@@ -1,79 +1,203 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Refund = () => {
   const [refundStatus, setRefundStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refundData, setRefundData] = useState(null);
 
-  // Simulate fetching refund status (replace with actual API call)
+  const navigate = useNavigate();
+
   useEffect(() => {
-    const fetchRefundStatus = () => {
-      // Simulate delay for fetching refund status (you can replace it with an actual API call)
-      setTimeout(() => {
-        // Example status (could be "success", "pending", "failed")
-        const status = 'success'; // Change this to test different statuses
-        setRefundStatus(status);
-        setLoading(false);
-      }, 2000); // Simulating network request delay
-    };
+    // ✅ Get refund data from localStorage
+    let data = JSON.parse(localStorage.getItem('refundData'));
 
-    fetchRefundStatus();
+    // ✅ FIX: If refundAmount is missing or wrong → calculate dynamically
+    if (data && (!data.refundAmount || data.refundAmount === 250)) {
+      const allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+
+      const booking = allBookings.find(b => b.pnr === data.pnr);
+
+      if (booking) {
+        const refundAmount = Math.round(booking.totalAmount * 0.8); // 80% refund
+
+        data = {
+          ...data,
+          refundAmount
+        };
+
+        // update localStorage with correct amount
+        localStorage.setItem('refundData', JSON.stringify(data));
+      }
+    }
+
+    if (data) {
+      setRefundData(data);
+    }
+
+    // Simulate API call
+    setTimeout(() => {
+      setRefundStatus('success'); // success | pending | failed
+      setLoading(false);
+
+      // ✅ DELETE BOOKING AFTER SUCCESS
+      if (data) {
+        let allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+
+        const updatedBookings = allBookings.filter(
+          (b) => b.pnr !== data.pnr
+        );
+
+        localStorage.setItem('allBookings', JSON.stringify(updatedBookings));
+
+        localStorage.removeItem('viewData');
+      }
+
+    }, 2000);
   }, []);
 
-  const renderRefundMessage = () => {
+  const renderStatus = () => {
     if (loading) {
-      return <p>Loading refund status...</p>;
+      return (
+        <div style={styles.loaderContainer}>
+          <div style={styles.loader}></div>
+          <p>Processing your refund...</p>
+        </div>
+      );
     }
 
     if (refundStatus === 'success') {
-      return <p>Your refund has been processed successfully. You will receive the amount shortly.</p>;
-    } else if (refundStatus === 'pending') {
-      return <p>Your refund is being processed. Please check back later.</p>;
-    } else if (refundStatus === 'failed') {
-      return <p>Sorry, your refund could not be processed. Please try again later.</p>;
+      return (
+        <div style={styles.success}>
+          <h3>✅ Refund Successful</h3>
+          <p>
+            ₹{refundData?.refundAmount || 0} has been refunded for PNR:{" "}
+            <strong>{refundData?.pnr}</strong>
+          </p>
+          <p style={styles.subText}>
+            Amount will reflect in 3-5 business days
+          </p>
+        </div>
+      );
     }
 
-    return <p>No refund status available.</p>;
+    if (refundStatus === 'pending') {
+      return (
+        <div style={styles.pending}>
+          <h3>⏳ Refund Pending</h3>
+          <p>Your refund is under process. Please wait.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div style={styles.failed}>
+        <h3>❌ Refund Failed</h3>
+        <p>Something went wrong. Please try again.</p>
+      </div>
+    );
   };
 
   return (
-    <div style={styles.container}>
-      <h2>Refund Status</h2>
-      <div style={styles.statusContainer}>
-        {renderRefundMessage()}
+    <>
+      <style>
+        {`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+        `}
+      </style>
+
+      <div style={styles.page}>
+        <div style={styles.card}>
+          <h2 style={styles.title}>Refund Status</h2>
+
+          {renderStatus()}
+
+          <button
+            style={styles.button}
+            onClick={() => navigate('/')}
+          >
+            Back to Dashboard
+          </button>
+        </div>
       </div>
-      <button style={styles.backButton} onClick={() => window.location.href = '/Dashboard'}>
-        Back to Dashboard
-      </button>
-    </div>
+    </>
   );
 };
 
 const styles = {
-  container: {
-    padding: '30px',
-    maxWidth: '500px',
-    margin: '0 auto',
-    backgroundColor: '#f9f9f9',
-    borderRadius: '10px',
-    boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
-    textAlign: 'center',
+  page: {
+    minHeight: '100vh',
+    background: 'linear-gradient(135deg, #667eea, #764ba2)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  statusContainer: {
-    marginTop: '20px',
-    fontSize: '16px',
-    lineHeight: '1.6',
+
+  card: {
+    background: '#fff',
+    padding: '30px',
+    borderRadius: '16px',
+    width: '400px',
+    textAlign: 'center',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+    animation: 'fadeIn 0.5s ease',
+  },
+
+  title: {
+    marginBottom: '20px',
     color: '#333',
   },
-  backButton: {
+
+  loaderContainer: {
     marginTop: '20px',
+  },
+
+  loader: {
+    width: '40px',
+    height: '40px',
+    border: '4px solid #ddd',
+    borderTop: '4px solid #667eea',
+    borderRadius: '50%',
+    animation: 'spin 1s linear infinite',
+    margin: '0 auto 10px',
+  },
+
+  success: {
+    color: '#2e7d32',
+  },
+
+  pending: {
+    color: '#f9a825',
+  },
+
+  failed: {
+    color: '#c62828',
+  },
+
+  subText: {
+    fontSize: '12px',
+    color: '#777',
+    marginTop: '5px',
+  },
+
+  button: {
+    marginTop: '25px',
+    width: '100%',
     padding: '12px',
-    backgroundColor: '#4CAF50',
+    background: 'linear-gradient(135deg, #36d1dc, #5b86e5)',
     color: '#fff',
     border: 'none',
     borderRadius: '8px',
-    fontSize: '16px',
     cursor: 'pointer',
-    width: '100%',
+    fontSize: '14px',
+    fontWeight: '600',
   },
 };
 

@@ -74,16 +74,39 @@ app.post("/api/login", async (req, res) => {
 
 /* ------------------------ Booking ------------------------ */
 app.post("/api/bookings", async (req, res) => {
-  const { name, age, gender, source, destination, date, time, coachType } = req.body;
+  const { passengers, source, destination, date, coachType, food } = req.body;
+
   try {
-    if (!name || !age || !gender || !source || !destination || !date || !time || !coachType) {
+    // ✅ VALIDATION
+    if (
+      !passengers ||
+      passengers.length === 0 ||
+      !source ||
+      !destination ||
+      !date ||
+      !coachType
+    ) {
       return res.status(400).json({ error: "All booking fields are required" });
     }
 
-    const newBooking = new Booking({ name, age, gender, source, destination, date, time, coachType });
+    // ✅ CREATE BOOKING (matches your schema)
+    const newBooking = new Booking({
+      passengers,
+      source,
+      destination,
+      date,
+      coachType,
+      food,
+      time: "10:00 AM" // default
+    });
+
     await newBooking.save();
 
-    res.status(201).json({ message: "✅ Ticket booked successfully!", _id: newBooking._id });
+    res.status(201).json({
+      message: "✅ Booking successful",
+      booking: newBooking
+    });
+
   } catch (err) {
     console.error("❌ Error during booking:", err);
     res.status(500).json({ error: "Booking failed" });

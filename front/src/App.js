@@ -18,39 +18,142 @@ import Refund from './Refund';
 import Admin from './admin';
 import ProtectedRoute from './ProtectedRoute';
 import PaymentMethodPage from './PaymentMethodPage';
+
 function App() {
   return (
     <Router>
       <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-  
+
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        {/* PUBLIC ROUTES */}
         <Route path="/dashboard" element={<Dashboard />} />
-    
-        <Route path="/pnrstatus" element={<PNRStatus />} />
-        <Route path="/BookingForm" element={<BookingForm />} />
-        <Route path="/bookingdetails" element={<BookingDetails />} />
-        <Route path="/cancelpage" element={<CancelPage />} />
-        <Route path="/Profile" element={<Profile/>}/>
-        <Route path="/paymentpage" element={<PaymentPage />} />  
-        <Route path="/admindashboard" element={<AdminDashboard />} />
-        <Route path="/manage-tickets" element={<ManageTickets />} />
-        <Route path="/trainschedule" element={<TrainSchedule />} />
-       <Route path="/scheduletrainform" element={<ScheduleTrainForm/>}/>
-       <Route path="/paymentmethodpage " element={<PaymentMethodPage />}/>
-        <Route path="/reservation" element={<Reservation />} />
-        <Route path="/refund" element={<Refund />} />
-        <Route path="/User" element={<User/>} />
-        <Route path="/admin" element={<Admin/>} />
+        <Route path="/User" element={<User />} />
+        <Route path="/admin" element={<Admin />} />
+
+        {/* ✅ USER PROTECTED ROUTES */}
         <Route
-          path="/admin"
+          path="/pnrstatus"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute type="user">
+              <PNRStatus />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/BookingForm"
+          element={
+            <ProtectedRoute type="user">
+              <BookingForm />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/bookingdetails"
+          element={
+            <ProtectedRoute type="user">
+              <BookingDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/cancelpage"
+          element={
+            <ProtectedRoute type="user">
+              <CancelPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/Profile"
+          element={
+            <ProtectedRoute type="user">
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/paymentpage"
+          element={
+            <ProtectedRoute type="user">
+              <PaymentPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/paymentmethodpage"
+          element={
+            <ProtectedRoute type="user">
+              <PaymentMethodPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/reservation"
+          element={
+            <ProtectedRoute type="user">
+              <Reservation />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/refund"
+          element={
+            <ProtectedRoute type="user">
+              <Refund />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ✅ ADMIN PROTECTED ROUTES */}
+        <Route
+          path="/admindashboard"
+          element={
+            <ProtectedRoute type="admin">
               <AdminDashboard />
             </ProtectedRoute>
           }
         />
-         <Route path="*" element={<Navigate to="/dashboard" replace />} />
-       </Routes>
+
+        <Route
+          path="/manage-tickets"
+          element={
+            <ProtectedRoute type="admin">
+              <ManageTickets />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/trainschedule"
+          element={
+            <ProtectedRoute type="admin">
+              <TrainSchedule />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/scheduletrainform"
+          element={
+            <ProtectedRoute type="admin">
+              <ScheduleTrainForm />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* FALLBACK */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+
+      </Routes>
     </Router>
   );
 }

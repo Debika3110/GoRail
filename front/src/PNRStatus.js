@@ -3,118 +3,177 @@ import { useNavigate } from 'react-router-dom';
 
 const PNRStatus = () => {
   const [pnr, setPnr] = useState('');
-  const [status, setStatus] = useState('');
+  const [booking, setBooking] = useState(null);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const checkPNRStatus = () => {
     if (!pnr.trim()) {
-      setError('❗ Please enter a valid PNR number.');
-      setStatus('');
+      setError('Enter a valid PNR');
+      setBooking(null);
       return;
     }
 
     setError('');
 
-    const storedBooking = localStorage.getItem('viewData');
+    try {
+      const stored = JSON.parse(localStorage.getItem('allBookings')) || [];
 
-    if (storedBooking) {
-      try {
-        const booking = JSON.parse(storedBooking);
+      const found = stored.find(
+        (b) => b.pnr === pnr.trim()
+      );
 
-        if (booking.pnr === pnr.trim()) {
-          if (!booking.seat) {
-            const assignedSeat = Math.floor(Math.random() * 50) + 1;
-            booking.seat = `S-${assignedSeat}`;
-            localStorage.setItem('viewData', JSON.stringify(booking));
-          }
-
-          setStatus(`✅ Booking Confirmed - Name: ${booking.name}, Seat: ${booking.seat}`);
-        } else {
-          setStatus(`❌ No booking found with PNR: ${pnr}`);
-        }
-      } catch (e) {
-        setStatus('⚠️ Error reading booking data.');
+      if (!found) {
+        setBooking(null);
+        setError('No booking found for this PNR');
+        return;
       }
-    } else {
-      setStatus('📭 No booking data found. Please make a booking first.');
-    }
-  };
 
-  const styles = {
-    backButton: {
-      position: 'fixed',
-      top: '20px',
-      right: '30px',
-      backgroundColor: '#6c757d',
-      color: 'white',
-      border: 'none',
-      borderRadius: '5px',
-      padding: '8px 16px',
-      cursor: 'pointer',
-      fontSize: '14px',
-      zIndex: 1000
-    },
-    container: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      marginTop: '120px',
-      fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif'
-    },
-    input: {
-      padding: '10px',
-      fontSize: '16px',
-      marginBottom: '10px',
-      width: '300px',
-      borderRadius: '5px',
-      border: '1px solid #ccc'
-    },
-    button: {
-      padding: '10px 20px',
-      fontSize: '16px',
-      backgroundColor: '#007bff',
-      color: '#fff',
-      border: 'none',
-      borderRadius: '5px',
-      cursor: 'pointer'
-    },
-    result: {
-      marginTop: '20px',
-      fontSize: '18px',
-      color: 'green'
-    },
-    error: {
-      color: 'red',
-      marginTop: '10px',
-      fontWeight: 'bold'
+      // ✅ Assign seat if not present
+      if (!found.passengers[0].seat) {
+        found.passengers = found.passengers.map((p, i) => ({
+          ...p,
+          seat: `S-${Math.floor(Math.random() * 60) + 1}`
+        }));
+
+        // update storage
+        const updated = stored.map(b =>
+          b.pnr === found.pnr ? found : b
+        );
+        localStorage.setItem('allBookings', JSON.stringify(updated));
+      }
+
+      setBooking(found);
+
+    } catch {
+      setError('Error reading booking data');
     }
   };
 
   return (
-    <>
-      <button style={styles.backButton} onClick={() => navigate('/dashboard')}>
-        ⬅ Back to Dashboard
+    <div style={styles.page}>
+      
+      <button style={styles.backBtn} onClick={() => navigate('/dashboard')}>
+        ⬅ Back
       </button>
 
-      <div style={styles.container}>
-        <h2>🔍 PNR Status Checker</h2>
-        <input
-          type="text"
-          placeholder="Enter PNR"
-          value={pnr}
-          onChange={(e) => setPnr(e.target.value)}
-          style={styles.input}
-        />
-        <button onClick={checkPNRStatus} style={styles.button}>
-          Check Status
-        </button>
+      <div style={styles.card}>
+        <h2 style={styles.title}>PNR Status</h2>
 
-        {error && <div style={styles.error}>{error}</div>}
-        {status && <div style={styles.result}>{status}</div>}
+        <div style={styles.searchBox}>
+          <input
+            type="text"
+            placeholder="Enter PNR Number"
+            value={pnr}
+            onChange={(e) => setPnr(e.target.value)}
+            style={styles.input}
+          />
+          <button onClick={checkPNRStatus} style={styles.searchBtn}>
+            Check
+          </button>
+        </div>
+
+        {error && <p style={styles.error}>{error}</p>}
+
+        {booking && (
+          <div style={styles.resultCard}>
+            <h3>✅ Booking Confirmed</h3>
+
+            <p><strong>Train:</strong> {booking.trainName}</p>
+            <p><strong>Route:</strong> {booking.source} → {booking.destination}</p>
+            <p><strong>Date:</strong> {booking.date} | {booking.time}</p>
+            <p><strong>Coach:</strong> {booking.coachType}</p>
+            <p><strong>PNR:</strong> {booking.pnr}</p>
+
+            <h4 style={{ marginTop: '15px' }}>Passengers</h4>
+
+            {booking.passengers.map((p, i) => (
+              <div key={i} style={styles.passenger}>
+                <span>{p.name} ({p.age}, {p.gender})</span>
+                <span>{p.seat}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
+};
+
+const styles = {
+  page: {
+    minHeight: '100vh',
+    background: 'linear-gradient(135deg, #1e3c72, #2a5298)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    fontFamily: 'sans-serif'
+  },
+
+  card: {
+    background: '#fff',
+    padding: '30px',
+    borderRadius: '15px',
+    width: '400px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+  },
+
+  title: {
+    textAlign: 'center',
+    marginBottom: '20px'
+  },
+
+  searchBox: {
+    display: 'flex',
+    gap: '10px'
+  },
+
+  input: {
+    flex: 1,
+    padding: '12px',
+    borderRadius: '8px',
+    border: '1px solid #ccc'
+  },
+
+  searchBtn: {
+    padding: '12px 15px',
+    background: '#007bff',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer'
+  },
+
+  resultCard: {
+    marginTop: '20px',
+    padding: '15px',
+    background: '#f8f9fa',
+    borderRadius: '10px'
+  },
+
+  passenger: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    padding: '6px 0',
+    borderBottom: '1px solid #ddd'
+  },
+
+  error: {
+    color: 'red',
+    marginTop: '10px',
+    textAlign: 'center'
+  },
+
+  backBtn: {
+    position: 'fixed',
+    top: '20px',
+    left: '20px',
+    padding: '8px 14px',
+    background: '#fff',
+    borderRadius: '8px',
+    border: 'none',
+    cursor: 'pointer'
+  }
 };
 
 export default PNRStatus;
